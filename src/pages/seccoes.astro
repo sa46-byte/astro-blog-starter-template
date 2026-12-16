@@ -1,0 +1,83 @@
+---
+export const prerender = true;
+import Layout from "../layouts/Layout.astro";
+
+const seccoes = [
+  {
+    id: "alcateia",
+    nome: "Alcateia",
+    elementos: "Lobitos",
+    idades: "6 aos 10 anos",
+    cor: "border-yellow-400 bg-yellow-50/50",
+    badge: "bg-yellow-400 text-yellow-950",
+    lema: "Da Melhor Vontade",
+    patrono: "São Francisco de Assis",
+    texto: "Através do imaginário do Livro da Selva, os Lobitos aprendem em grupo a partilhar, respeitar a natureza e dar sempre o seu melhor."
+  },
+  {
+    id: "expedicao",
+    nome: "Expedição",
+    elementos: "Exploradores",
+    idades: "10 aos 14 anos",
+    cor: "border-emerald-600 bg-emerald-50/50",
+    badge: "bg-emerald-600 text-white",
+    lema: "Sempre Alerta",
+    patrono: "São Tiago Maior",
+    texto: "Organizados em Patrulhas, os Exploradores vivem a aventura em campo, aprendem técnicas de campismo, orientação e trabalho em equipa."
+  },
+  {
+    id: "comunidade",
+    nome: "Comunidade",
+    elementos: "Pioneiros",
+    idades: "14 aos 18 anos",
+    cor: "border-blue-600 bg-blue-50/50",
+    badge: "bg-blue-600 text-white",
+    lema: "Sempre Alerta",
+    patrono: "São Pedro",
+    texto: "Os Pioneiros planeiam e concretizam Empreendimentos em Equipa, assumindo maiores responsabilidades e construindo projetos para a comunidade."
+  },
+  {
+    id: "cla",
+    nome: "Clã",
+    elementos: "Caminheiros",
+    idades: "18 aos 22 anos",
+    cor: "border-red-600 bg-red-50/50",
+    badge: "bg-red-600 text-white",
+    lema: "Servir",
+    patrono: "São Paulo",
+    texto: "Os Caminheiros vivem a caminhada, o serviço ativo ao próximo e a descoberta do seu papel como cidadãos comprometidos."
+  }
+];
+---
+
+<Layout title="Secções | Agrupamento 46 Agualva-Cacém">
+  <section class="max-w-5xl mx-auto px-4 py-16">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">Agrupamento 46</p>
+      <h1 class="text-4xl font-extrabold text-slate-900 mt-1 mb-3">As Nossas Secções</h1>
+      <p class="text-slate-600">O escutismo acompanha o crescimento dos jovens em quatro etapas adaptadas à sua idade.</p>
+    </div>
+
+    <div class="space-y-6">
+      {seccoes.map((s) => (
+        <article id={s.id} class={`p-8 rounded-2xl border-l-8 shadow-sm bg-white ${s.cor}`}>
+          <div class="flex flex-wrap items-center gap-3 mb-3">
+            <h2 class="text-2xl font-bold text-slate-900">{s.nome}</h2>
+            <span class={`text-xs font-bold px-3 py-1 rounded-full ${s.badge}`}>{s.elementos} · {s.idades}</span>
+          </div>
+          <p class="text-slate-700 mb-4">{s.texto}</p>
+          <div class="flex flex-wrap gap-6 text-xs text-slate-600">
+            <span><strong>Lema:</strong> {s.lema}</span>
+            <span><strong>Patrono:</strong> {s.patrono}</span>
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="text-center mt-12">
+      <a href="/#candidatura" class="inline-block bg-emerald-800 text-white font-bold px-8 py-3.5 rounded-xl hover:bg-emerald-700 transition">
+        Fazer Pré-Inscrição
+      </a>
+    </div>
+  </section>
+</Layout>
