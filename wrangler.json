@@ -11,4 +11,12 @@
 		"enabled": true
 	},
 	"upload_source_maps": true
+"d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "agrupamento46-db",
+      "database_id": "0bec581d-3892-4cf3-991a-78d458e994e4"
+    }
+  ]
 }
+
