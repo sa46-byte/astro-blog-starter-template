@@ -1,0 +1,104 @@
+---
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = "Agrupamento 46 Agualva-Cacém · Corpo Nacional de Escutas (Núcleo Serra da Lua, Região de Lisboa)."
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="pt-PT" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-slate-50 text-slate-800 antialiased flex flex-col min-h-screen">
+    <header class="sticky top-0 z-50 bg-emerald-950/95 backdrop-blur text-white border-b border-emerald-800">
+      <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        <a href="/" class="flex items-center gap-3 font-bold tracking-tight">
+          <span class="w-9 h-9 rounded-full bg-amber-400 text-emerald-950 flex items-center justify-center font-black text-sm">46</span>
+          <span class="leading-tight">
+            <span class="block text-sm sm:text-base">Agrupamento 46</span>
+            <span class="block text-[11px] font-normal text-emerald-300">Agualva-Cacém · CNE</span>
+          </span>
+        </a>
+
+        <nav class="hidden md:flex items-center gap-6 text-sm font-medium">
+          <a href="/#agrupamento" class="hover:text-amber-300 transition">Agrupamento</a>
+          <a href="/seccoes" class="hover:text-amber-300 transition">Secções</a>
+          <a href="/#atividades" class="hover:text-amber-300 transition">Atividades</a>
+          <a href="/#noticias" class="hover:text-amber-300 transition">Notícias</a>
+          <a href="/#galeria" class="hover:text-amber-300 transition">Galeria</a>
+          <a href="/#contactos" class="hover:text-amber-300 transition">Contactos</a>
+          <a href="/#candidatura" class="bg-amber-400 text-emerald-950 px-4 py-2 rounded-lg font-bold hover:bg-amber-300 transition">
+            Junta-te a Nós
+          </a>
+        </nav>
+
+        <button id="menu-btn" aria-label="Abrir menu" class="md:hidden p-2 rounded-lg hover:bg-emerald-900">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+      </div>
+
+      <nav id="mobile-menu" class="hidden md:hidden bg-emerald-900 border-t border-emerald-800 px-4 py-4 space-y-2 text-sm font-medium">
+        <a href="/#agrupamento" class="block py-1.5 hover:text-amber-300">Agrupamento</a>
+        <a href="/seccoes" class="block py-1.5 hover:text-amber-300">Secções</a>
+        <a href="/#atividades" class="block py-1.5 hover:text-amber-300">Atividades</a>
+        <a href="/#noticias" class="block py-1.5 hover:text-amber-300">Notícias</a>
+        <a href="/#galeria" class="block py-1.5 hover:text-amber-300">Galeria</a>
+        <a href="/#contactos" class="block py-1.5 hover:text-amber-300">Contactos</a>
+        <a href="/#candidatura" class="block text-center bg-amber-400 text-emerald-950 py-2 rounded-lg font-bold mt-2">Junta-te a Nós</a>
+      </nav>
+    </header>
+
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <footer class="bg-emerald-950 text-emerald-200 py-10 px-4 text-sm">
+      <div class="max-w-6xl mx-auto grid md:grid-cols-3 gap-8 pb-8 border-b border-emerald-900">
+        <div>
+          <p class="font-bold text-white text-base">Agrupamento 46 Agualva-Cacém</p>
+          <p class="mt-2 text-emerald-300/80">Corpo Nacional de Escutas · Escutismo Católico Português</p>
+          <p class="text-emerald-300/80">Núcleo Serra da Lua · Região de Lisboa</p>
+        </div>
+        <div>
+          <p class="font-semibold text-white mb-2">Ligações Institucionais</p>
+          <ul class="space-y-1.5">
+            <li><a href="https://escutismo.pt" target="_blank" rel="noopener" class="hover:text-amber-300">Escutismo.pt (CNE)</a></li>
+            <li><a href="https://lisboa.escutismo.pt" target="_blank" rel="noopener" class="hover:text-amber-300">Região de Lisboa</a></li>
+            <li><a href="/seccoes" class="hover:text-amber-300">As 4 Secções</a></li>
+          </ul>
+        </div>
+        <div>
+          <p class="font-semibold text-white mb-2">Redes & Gestão</p>
+          <ul class="space-y-1.5">
+            <li><a href="#contactos" class="hover:text-amber-300">Instagram / Facebook / YouTube</a></li>
+            <li><a href="/admin" class="text-amber-300 hover:underline">Área de Dirigentes (/admin)</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="max-w-6xl mx-auto pt-6 text-center text-xs text-emerald-400/80">
+        © 2026 Agrupamento 46 Agualva-Cacém. Sempre Alerta.
+      </p>
+    </footer>
+
+    <script>
+      const btn = document.getElementById("menu-btn");
+      const menu = document.getElementById("mobile-menu");
+      btn?.addEventListener("click", () => menu?.classList.toggle("hidden"));
+      menu?.querySelectorAll("a").forEach((a) =>
+        a.addEventListener("click", () => menu.classList.add("hidden"))
+      );
+    </script>
+  </body>
+</html>
