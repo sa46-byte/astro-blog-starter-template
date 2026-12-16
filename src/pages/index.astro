@@ -1,50 +1,311 @@
 ---
-import BaseHead from '../components/BaseHead.astro';
-import Header from '../components/Header.astro';
-import Footer from '../components/Footer.astro';
-import { SITE_TITLE, SITE_DESCRIPTION } from '../consts';
+export const prerender = false;
+import { env } from "cloudflare:workers";
+import Layout from "../layouts/Layout.astro";
+
+let noticias: any[] = [];
+let atividades: any[] = [];
+let galeria: any[] = [];
+
+try {
+  const db = (env as any).DB;
+  if (db) {
+    const [nRes, aRes, gRes] = await Promise.all([
+      db.prepare("SELECT * FROM noticias ORDER BY id DESC LIMIT 6").all(),
+      db.prepare("SELECT * FROM atividades ORDER BY data_evento ASC LIMIT 6").all(),
+      db.prepare("SELECT * FROM galeria ORDER BY id DESC LIMIT 12").all(),
+    ]);
+    noticias = nRes.results || [];
+    atividades = aRes.results || [];
+    galeria = gRes.results || [];
+  }
+} catch (e) {
+  console.error("Erro ao ler D1:", e);
+}
+
+const formatarData = (iso: string) => {
+  if (!iso) return "";
+  const [ano, mes, dia] = iso.split("-");
+  return dia ? `${dia}/${mes}/${ano}` : iso;
+};
 ---
 
-<!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main>
-			<h1>🧑‍🚀 Hello, Astronaut!</h1>
-			<p>
-				Welcome to the official <a href="https://astro.build/">Astro</a> blog starter template. This
-				template serves as a lightweight, minimally-styled starting point for anyone looking to build
-				a personal website, blog, or portfolio with Astro.
-			</p>
-			<p>
-				This template comes with a few integrations already configured in your
-				<code>astro.config.mjs</code> file. You can customize your setup with
-				<a href="https://astro.build/integrations">Astro Integrations</a> to add tools like Tailwind,
-				React, or Vue to your project.
-			</p>
-			<p>Here are a few ideas on how to get started with the template:</p>
-			<ul>
-				<li>Edit this page in <code>src/pages/index.astro</code></li>
-				<li>Edit the site header items in <code>src/components/Header.astro</code></li>
-				<li>Add your name to the footer in <code>src/components/Footer.astro</code></li>
-				<li>Check out the included blog posts in <code>src/content/blog/</code></li>
-				<li>Customize the blog post page layout in <code>src/layouts/BlogPost.astro</code></li>
-			</ul>
-			<p>
-				Have fun! If you get stuck, remember to <a href="https://docs.astro.build/"
-					>read the docs
-				</a> or <a href="https://astro.build/chat">join us on Discord</a> to ask questions.
-			</p>
-			<p>
-				Looking for a blog template with a bit more personality? Check out <a
-					href="https://github.com/Charca/astro-blog-template"
-					>astro-blog-template
-				</a> by <a href="https://twitter.com/Charca">Maxi Ferreira</a>.
-			</p>
-		</main>
-		<Footer />
-	</body>
-</html>
+<Layout title="Agrupamento 46 Agualva-Cacém | CNE">
+  <!-- Hero -->
+  <section class="relative bg-gradient-to-br from-emerald-950 via-emerald-900 to-emerald-800 text-white py-20 md:py-28 px-4 overflow-hidden">
+    <div class="max-w-4xl mx-auto text-center relative z-10">
+      <span class="inline-block bg-emerald-800/80 border border-emerald-700 text-emerald-200 text-xs font-semibold uppercase tracking-widest px-3 py-1 rounded-full mb-5">
+        Núcleo Serra da Lua · Região de Lisboa
+      </span>
+      <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight leading-tight mb-6">
+        Dar um pontapé no <span class="text-amber-400">"im"</span> de impossível.
+      </h1>
+      <p class="text-emerald-100 text-lg md:text-xl max-w-2xl mx-auto mb-9">
+        Aventura, vida em campo, serviço à comunidade e amigos para a vida em Agualva-Cacém, para jovens dos 6 aos 22 anos.
+      </p>
+      <div class="flex flex-wrap justify-center gap-4">
+        <a href="#candidatura" class="bg-amber-400 text-emerald-950 font-bold px-7 py-3.5 rounded-xl shadow-lg hover:bg-amber-300 transition">
+          Fazer Pré-Inscrição
+        </a>
+        <a href="/seccoes" class="bg-white/10 border border-white/25 text-white font-semibold px-7 py-3.5 rounded-xl hover:bg-white/20 transition">
+          Conhecer as Secções
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Secções Resumo -->
+  <section class="max-w-6xl mx-auto px-4 py-16">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">Método Escutista</p>
+        <h2 class="text-3xl font-bold text-slate-900">As Nossas 4 Secções</h2>
+      </div>
+      <a href="/seccoes" class="text-sm font-semibold text-emerald-800 hover:underline">Ver detalhes de cada secção →</a>
+    </div>
+
+    <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      <a href="/seccoes#alcateia" class="group bg-white p-6 rounded-2xl shadow-sm border-t-4 border-yellow-400 hover:shadow-md transition">
+        <span class="text-xs font-bold uppercase text-yellow-600">6 aos 10 anos</span>
+        <h3 class="font-bold text-xl mt-1 group-hover:text-emerald-800">Alcateia</h3>
+        <p class="text-sm text-slate-600 mt-2">Os Lobitos descobrem o mundo a brincar na Selva, aprendendo a dar o seu melhor.</p>
+      </a>
+      <a href="/seccoes#expedicao" class="group bg-white p-6 rounded-2xl shadow-sm border-t-4 border-emerald-600 hover:shadow-md transition">
+        <span class="text-xs font-bold uppercase text-emerald-700">10 aos 14 anos</span>
+        <h3 class="font-bold text-xl mt-1 group-hover:text-emerald-800">Expedição</h3>
+        <p class="text-sm text-slate-600 mt-2">Os Exploradores vivem a aventura em patrulha, no contacto direto com a natureza.</p>
+      </a>
+      <a href="/seccoes#comunidade" class="group bg-white p-6 rounded-2xl shadow-sm border-t-4 border-blue-600 hover:shadow-md transition">
+        <span class="text-xs font-bold uppercase text-blue-700">14 aos 18 anos</span>
+        <h3 class="font-bold text-xl mt-1 group-hover:text-emerald-800">Comunidade</h3>
+        <p class="text-sm text-slate-600 mt-2">Os Pioneiros constroem empreendimentos em equipa com autonomia e iniciativa.</p>
+      </a>
+      <a href="/seccoes#cla" class="group bg-white p-6 rounded-2xl shadow-sm border-t-4 border-red-600 hover:shadow-md transition">
+        <span class="text-xs font-bold uppercase text-red-700">18 aos 22 anos</span>
+        <h3 class="font-bold text-xl mt-1 group-hover:text-emerald-800">Clã</h3>
+        <p class="text-sm text-slate-600 mt-2">Os Caminheiros assumem o serviço à comunidade e o seu projeto de vida.</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- Próximas Atividades (Dinâmico D1) -->
+  <section id="atividades" class="bg-emerald-50/70 py-16 px-4 border-y border-emerald-100">
+    <div class="max-w-6xl mx-auto">
+      <p class="text-xs font-bold uppercase tracking-widest text-emerald-700 text-center">Agenda</p>
+      <h2 class="text-3xl font-bold text-slate-900 mb-10 text-center">Próximas Atividades</h2>
+
+      {atividades.length > 0 ? (
+        <div class="grid md:grid-cols-3 gap-6">
+          {atividades.map((a) => (
+            <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-emerald-700">
+              <div class="flex items-center justify-between text-xs font-bold uppercase text-emerald-700 mb-2">
+                <span>{a.seccao}</span>
+                <span class="bg-emerald-100 px-2.5 py-0.5 rounded-full">{formatarData(a.data_evento)}</span>
+              </div>
+              <h3 class="font-bold text-lg text-slate-900">{a.titulo}</h3>
+              <p class="text-sm text-slate-600 mt-2">📍 {a.local}</p>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <p class="text-center text-slate-500 bg-white rounded-2xl p-8 max-w-xl mx-auto shadow-sm">
+          As próximas atividades serão publicadas brevemente pela chefia.
+        </p>
+      )}
+    </div>
+  </section>
+
+  <!-- Últimas Notícias (Dinâmico D1) -->
+  <section id="noticias" class="max-w-6xl mx-auto px-4 py-16">
+    <p class="text-xs font-bold uppercase tracking-widest text-emerald-700 text-center">Crónicas & Avisos</p>
+    <h2 class="text-3xl font-bold text-slate-900 mb-10 text-center">Últimas Notícias</h2>
+
+    {noticias.length > 0 ? (
+      <div class="grid md:grid-cols-3 gap-6">
+        {noticias.map((n) => (
+          <article class="bg-white rounded-2xl shadow-sm overflow-hidden border border-slate-100 flex flex-col">
+            {n.imagem_url && (
+              <img src={n.imagem_url} alt={n.titulo} class="h-48 w-full object-cover" loading="lazy" />
+            )}
+            <div class="p-6 flex-1 flex flex-col">
+              <span class="text-xs font-bold uppercase text-emerald-700">{n.seccao}</span>
+              <h3 class="font-bold text-lg text-slate-900 mt-1 mb-2">{n.titulo}</h3>
+              <p class="text-sm text-slate-600 whitespace-pre-line flex-1">{n.conteudo}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    ) : (
+      <p class="text-center text-slate-500 bg-white rounded-2xl p-8 max-w-xl mx-auto shadow-sm">
+        Ainda não existem notícias publicadas. Os dirigentes podem adicionar novidades em <code class="text-emerald-800">/admin</code>.
+      </p>
+    )}
+  </section>
+
+  <!-- Identidade: Ser Escuteiro é... -->
+  <section id="agrupamento" class="bg-emerald-950 text-white py-16 px-4">
+    <div class="max-w-4xl mx-auto">
+      <p class="text-xs font-bold uppercase tracking-widest text-amber-400 text-center">O Nosso Espírito</p>
+      <h2 class="text-3xl font-bold text-center mt-1 mb-8">Ser Escuteiro no 46 é...</h2>
+
+      <div class="grid sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-emerald-900/70 p-5 rounded-xl border border-emerald-800">
+          <p class="text-amber-400 font-bold mb-1">Aventura & Campo</p>
+          <p class="text-sm text-emerald-100">Chegar a campo, descobrir tesouros em toda a parte e adormecer debaixo de um céu estrelado.</p>
+        </div>
+        <div class="bg-emerald-900/70 p-5 rounded-xl border border-emerald-800">
+          <p class="text-amber-400 font-bold mb-1">Serviço & Lealdade</p>
+          <p class="text-sm text-emerald-100">Ter sempre as mangas arregaçadas, pensar primeiro no semelhante e deixar cada local melhor do que o encontrámos.</p>
+        </div>
+        <div class="bg-emerald-900/70 p-5 rounded-xl border border-emerald-800">
+          <p class="text-amber-400 font-bold mb-1">Segunda Família</p>
+          <p class="text-sm text-emerald-100">Fazer amigos para a vida, praticar a arte do desenrascanço e cantar a plenos pulmões à volta da fogueira.</p>
+        </div>
+      </div>
+
+      <details class="bg-emerald-900/40 rounded-xl border border-emerald-800 p-5">
+        <summary class="cursor-pointer font-semibold text-amber-300 text-sm select-none">
+          Ler o manifesto completo "Ser escuteiro é..."
+        </summary>
+        <ul class="mt-4 space-y-2 text-sm text-emerald-100/90 list-disc pl-5 columns-1 md:columns-2 gap-8">
+          <li>Um modo muito próprio de estar na vida, quer tenhamos ou não o lenço ao pescoço.</li>
+          <li>Sonhar, acreditar e fazer acontecer.</li>
+          <li>Ser leal e verdadeiro, com boa disposição de espírito.</li>
+          <li>Ver os problemas como desafios a superar.</li>
+          <li>Pertencer a uma fraternidade mundial com irmãos escutas por todo o Mundo.</li>
+          <li>O chouriço assado na fogueira após o fogo de conselho e a massa com cenas digna de estrela Michelin.</li>
+          <li>Chegar a casa a cheirar ao fumo da fogueira e com as meias cheias de folhas.</li>
+          <li>Ver com orgulho a cor a desaparecer do lenço e do uniforme como marca das atividades vividas.</li>
+          <li>Guardar a Promessa e as investiduras nos momentos mais felizes da nossa vida.</li>
+          <li>Aprender e praticar a arte do desenrascanço.</li>
+          <li>Saber que cada um de nós tem um lugar e cada um de nós é importante.</li>
+          <li>Cantar a plenos pulmões: "Se eu não fosse escuteiro, o que é que iria ser?"</li>
+        </ul>
+      </details>
+    </div>
+  </section>
+
+  <!-- Galeria (Dinâmico D1) -->
+  <section id="galeria" class="bg-slate-100 py-16 px-4">
+    <div class="max-w-6xl mx-auto">
+      <p class="text-xs font-bold uppercase tracking-widest text-emerald-700 text-center">Memórias em Campo</p>
+      <h2 class="text-3xl font-bold text-slate-900 mb-10 text-center">Galeria</h2>
+
+      {galeria.length > 0 ? (
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {galeria.map((g) => (
+            <figure class="bg-white rounded-xl overflow-hidden shadow-sm group cursor-pointer" data-lightbox={g.imagem_url} data-caption={g.titulo}>
+              <img src={g.imagem_url} alt={g.titulo} class="h-44 w-full object-cover group-hover:scale-105 transition duration-300" loading="lazy" />
+              <figcaption class="p-2.5 text-xs text-slate-600 truncate">{g.titulo}</figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : (
+        <p class="text-center text-slate-500 bg-white rounded-2xl p-8 max-w-xl mx-auto shadow-sm">
+          Galeria em atualização. Brevemente com fotografias das nossas atividades.
+        </p>
+      )}
+    </div>
+  </section>
+
+  <!-- Candidatura & Contactos -->
+  <section id="candidatura" class="max-w-6xl mx-auto px-4 py-16 grid lg:grid-cols-2 gap-12 items-start">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">Pré-Inscrição</p>
+      <h2 class="text-3xl font-bold text-slate-900 mt-1 mb-3">Queres juntar-te ao 46?</h2>
+      <p class="text-slate-600 mb-6">
+        Preenche o formulário para manifestares interesse. A chefia do agrupamento entrará em contacto contigo para explicar os próximos passos e horários.
+      </p>
+
+      <form id="form-candidatura" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-4">
+        <div class="grid sm:grid-cols-3 gap-4">
+          <input required name="nome" placeholder="Nome completo *" class="sm:col-span-2 border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-700" />
+          <input required name="idade" type="number" min="5" max="99" placeholder="Idade *" class="border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-700" />
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <input required name="email" type="email" placeholder="Email de contacto *" class="border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-700" />
+          <input name="telefone" placeholder="Telefone (opcional)" class="border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-700" />
+        </div>
+        <textarea name="mensagem" rows="3" placeholder="Mensagem, secção pretendida ou dúvidas (opcional)" class="w-full border border-slate-300 rounded-lg p-3 text-sm focus:outline-none focus:border-emerald-700"></textarea>
+        <button type="submit" class="w-full bg-emerald-800 text-white font-bold py-3 rounded-xl hover:bg-emerald-700 transition">
+          Enviar Candidatura
+        </button>
+        <p id="msg-candidatura" class="text-sm text-center font-medium hidden"></p>
+      </form>
+    </div>
+
+    <div id="contactos" class="space-y-6">
+      <div>
+        <p class="text-xs font-bold uppercase tracking-widest text-emerald-700">Onde Estamos</p>
+        <h2 class="text-3xl font-bold text-slate-900 mt-1 mb-3">Contactos</h2>
+        <p class="text-slate-600">Agualva-Cacém, Sintra · Região de Lisboa</p>
+      </div>
+
+      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 space-y-3 text-sm">
+        <p><strong>Reuniões habituais:</strong> Sábados à tarde na sede</p>
+        <p><strong>Núcleo:</strong> Núcleo Serra da Lua</p>
+        <p><strong>Email:</strong> <span class="text-slate-500">geral@agrupamento46.pt (atualiza com o email oficial)</span></p>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden shadow-sm border border-slate-200 h-64">
+        <iframe
+          title="Mapa Agualva-Cacém"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=-9.315%2C38.760%2C-9.285%2C38.780&layer=mapnik"
+          class="w-full h-full border-0"
+          loading="lazy"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- Lightbox da Galeria -->
+  <div id="lightbox" class="fixed inset-0 z-50 hidden bg-black/85 flex items-center justify-center p-4">
+    <button id="lightbox-close" class="absolute top-4 right-5 text-white text-3xl font-bold">&times;</button>
+    <div class="max-w-4xl w-full text-center">
+      <img id="lightbox-img" src="" alt="" class="max-h-[80vh] mx-auto rounded-lg" />
+      <p id="lightbox-caption" class="text-white text-sm mt-3"></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("form-candidatura") as HTMLFormElement | null;
+    const msg = document.getElementById("msg-candidatura");
+
+    form?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const dados = Object.fromEntries(new FormData(form));
+      const res = await fetch("/api/candidaturas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(dados),
+      });
+      if (!msg) return;
+      msg.classList.remove("hidden");
+      if (res.ok) {
+        msg.textContent = "Candidatura enviada com sucesso! Entraremos em contacto brevemente.";
+        msg.className = "text-sm text-center font-semibold text-emerald-700";
+        form.reset();
+      } else {
+        msg.textContent = "Não foi possível enviar. Tenta novamente.";
+        msg.className = "text-sm text-center font-semibold text-red-600";
+      }
+    });
+
+    const lb = document.getElementById("lightbox");
+    const lbImg = document.getElementById("lightbox-img") as HTMLImageElement | null;
+    const lbCap = document.getElementById("lightbox-caption");
+
+    document.querySelectorAll("[data-lightbox]").forEach((el) => {
+      el.addEventListener("click", () => {
+        if (!lb || !lbImg || !lbCap) return;
+        lbImg.src = el.getAttribute("data-lightbox") || "";
+        lbCap.textContent = el.getAttribute("data-caption") || "";
+        lb.classList.remove("hidden");
+      });
+    });
+
+    const fechar = () => lb?.classList.add("hidden");
+    document.getElementById("lightbox-close")?.addEventListener("click", fechar);
+    lb?.addEventListener("click", (e) => { if (e.target === lb) fechar(); });
+  </script>
+</Layout>
