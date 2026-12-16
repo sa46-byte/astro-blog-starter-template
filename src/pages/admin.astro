@@ -1,0 +1,247 @@
+---
+export const prerender = false;
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Painel de Dirigentes | Agrupamento 46">
+  <section class="max-w-4xl mx-auto px-4 py-10 space-y-8">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-emerald-950">Painel de Dirigentes</h1>
+        <p class="text-sm text-slate-600">Gere notícias, próximas atividades, galeria e pré-inscrições.</p>
+      </div>
+      <a href="/" class="text-sm font-semibold text-emerald-800 hover:underline">← Ver site público</a>
+    </div>
+
+    <!-- Login -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-wrap gap-3 items-center">
+      <input id="admin-pass" type="password" placeholder="Palavra-passe (ADMIN_PASSWORD)" class="border rounded-lg p-2.5 flex-1 min-w-[200px] text-sm" />
+      <button id="btn-entrar" class="bg-emerald-800 text-white px-5 py-2.5 rounded-lg text-sm font-bold hover:bg-emerald-700">
+        Entrar / Atualizar
+      </button>
+      <span id="status-cloudinary" class="text-xs text-slate-500 w-full hidden"></span>
+    </div>
+
+    <div id="painel-conteudo" class="hidden space-y-8">
+      <!-- Notícias -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <h2 class="font-bold text-lg text-emerald-950">Notícias</h2>
+        <form id="form-noticia" class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input required name="titulo" placeholder="Título da notícia" class="border rounded-lg p-2.5 text-sm" />
+            <select name="seccao" class="border rounded-lg p-2.5 text-sm">
+              <option>Agrupamento</option>
+              <option>Alcateia</option>
+              <option>Expedição</option>
+              <option>Comunidade</option>
+              <option>Clã</option>
+            </select>
+          </div>
+          <textarea required name="conteudo" rows="3" placeholder="Texto da notícia..." class="border rounded-lg p-2.5 w-full text-sm"></textarea>
+          <div class="grid sm:grid-cols-2 gap-3 items-center">
+            <input name="imagem_url" placeholder="Link da foto (ou Google Drive) - opcional" class="border rounded-lg p-2.5 text-sm" />
+            <input type="file" name="foto" accept="image/*" class="text-xs file-upload hidden" />
+          </div>
+          <button class="bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-800">Publicar Notícia</button>
+        </form>
+        <div id="lista-noticias" class="divide-y text-sm pt-2"></div>
+      </div>
+
+      <!-- Atividades -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <h2 class="font-bold text-lg text-emerald-950">Próximas Atividades</h2>
+        <form id="form-atividade" class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input required name="titulo" placeholder="Nome da atividade" class="border rounded-lg p-2.5 text-sm" />
+            <input required name="data_evento" type="date" class="border rounded-lg p-2.5 text-sm" />
+            <input required name="local" placeholder="Local" class="border rounded-lg p-2.5 text-sm" />
+            <select name="seccao" class="border rounded-lg p-2.5 text-sm">
+              <option>Agrupamento</option>
+              <option>Alcateia</option>
+              <option>Expedição</option>
+              <option>Comunidade</option>
+              <option>Clã</option>
+            </select>
+          </div>
+          <button class="bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-800">Guardar Atividade</button>
+        </form>
+        <div id="lista-atividades" class="divide-y text-sm pt-2"></div>
+      </div>
+
+      <!-- Galeria -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-4">
+        <h2 class="font-bold text-lg text-emerald-950">Galeria de Fotos</h2>
+        <form id="form-galeria" class="space-y-3">
+          <div class="grid sm:grid-cols-2 gap-3">
+            <input required name="titulo" placeholder="Legenda da fotografia" class="border rounded-lg p-2.5 text-sm" />
+            <input name="imagem_url" placeholder="Link da foto (ou Google Drive)" class="border rounded-lg p-2.5 text-sm" />
+          </div>
+          <input type="file" name="foto" accept="image/*" class="text-xs file-upload hidden block" />
+          <button class="bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-emerald-800">Adicionar à Galeria</button>
+        </form>
+        <div id="lista-galeria" class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2"></div>
+      </div>
+
+      <!-- Candidaturas -->
+      <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-3">
+        <h2 class="font-bold text-lg text-emerald-950">Candidaturas Recebidas</h2>
+        <div id="lista-candidaturas" class="divide-y text-sm"></div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const passInput = document.getElementById("admin-pass") as HTMLInputElement;
+    const painel = document.getElementById("painel-conteudo")!;
+    const statusCld = document.getElementById("status-cloudinary")!;
+
+    if (sessionStorage.getItem("a46_pass")) {
+      passInput.value = sessionStorage.getItem("a46_pass") || "";
+    }
+
+    const esc = (s: any) =>
+      String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]!));
+
+    // Converte links partilhados do Google Drive para imagem direta
+    function normalizarImagem(url: string) {
+      const m = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+      return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w1200` : url.trim();
+    }
+
+    const headers = (json = true) => {
+      const h: Record<string, string> = { "X-Admin-Password": passInput.value };
+      if (json) h["Content-Type"] = "application/json";
+      return h;
+    };
+
+    async function comprimirWebP(file: File): Promise<Blob> {
+      const bmp = await createImageBitmap(file);
+      const scale = Math.min(1, 1200 / bmp.width);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext("2d")!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      return new Promise((res) => canvas.toBlob((b) => res(b!), "image/webp", 0.8));
+    }
+
+    async function uploadCloudinary(file: File) {
+      const webp = await comprimirWebP(file);
+      const fd = new FormData();
+      fd.append("file", webp, "foto.webp");
+      const res = await fetch("/api/admin?tipo=upload", { method: "POST", headers: headers(false), body: fd });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.erro || "Erro no upload");
+      return data.url as string;
+    }
+
+    async function apagar(tipo: string, id: number) {
+      if (!confirm("Tens a certeza que queres apagar este registo?")) return;
+      await fetch(`/api/admin?tipo=${tipo}&id=${id}`, { method: "DELETE", headers: headers(false) });
+      carregar();
+    }
+    (window as any).apagarItem = apagar;
+
+    async function carregar() {
+      const res = await fetch("/api/admin", { headers: headers(false) });
+      if (!res.ok) return alert("Palavra-passe incorreta.");
+      sessionStorage.setItem("a46_pass", passInput.value);
+      const data = await res.json();
+      painel.classList.remove("hidden");
+
+      statusCld.classList.remove("hidden");
+      if (data.cloudinaryAtivo) {
+        statusCld.textContent = "✓ Upload direto Cloudinary ativo.";
+        document.querySelectorAll(".file-upload").forEach((el) => el.classList.remove("hidden"));
+      } else {
+        statusCld.textContent = "Modo link ativo (cola links diretos ou do Google Drive; quando configurares a Cloudinary o botão de upload aparece automaticamente).";
+      }
+
+      document.getElementById("lista-noticias")!.innerHTML = data.noticias.length
+        ? data.noticias.map((n: any) => `
+          <div class="py-2.5 flex justify-between gap-4 items-center">
+            <div><strong>${esc(n.titulo)}</strong> <span class="text-xs text-emerald-700">(${esc(n.seccao)})</span></div>
+            <button onclick="apagarItem('noticia', ${n.id})" class="text-xs text-red-600 hover:underline">Apagar</button>
+          </div>`).join("")
+        : `<p class="py-2 text-slate-400">Sem notícias.</p>`;
+
+      document.getElementById("lista-atividades")!.innerHTML = data.atividades.length
+        ? data.atividades.map((a: any) => `
+          <div class="py-2.5 flex justify-between gap-4 items-center">
+            <div><strong>${esc(a.titulo)}</strong> · ${esc(a.data_evento)} · ${esc(a.local)}</div>
+            <button onclick="apagarItem('atividade', ${a.id})" class="text-xs text-red-600 hover:underline">Apagar</button>
+          </div>`).join("")
+        : `<p class="py-2 text-slate-400">Sem atividades.</p>`;
+
+      document.getElementById("lista-galeria")!.innerHTML = data.galeria.length
+        ? data.galeria.map((g: any) => `
+          <div class="border rounded-lg overflow-hidden text-xs">
+            <img src="${esc(g.imagem_url)}" class="h-24 w-full object-cover" />
+            <div class="p-2 flex justify-between items-center gap-1">
+              <span class="truncate">${esc(g.titulo)}</span>
+              <button onclick="apagarItem('galeria', ${g.id})" class="text-red-600 font-bold">✕</button>
+            </div>
+          </div>`).join("")
+        : `<p class="text-slate-400 col-span-full text-sm">Sem fotografias.</p>`;
+
+      document.getElementById("lista-candidaturas")!.innerHTML = data.candidaturas.length
+        ? data.candidaturas.map((c: any) => `
+          <div class="py-3 flex justify-between gap-4 items-start">
+            <div>
+              <strong>${esc(c.nome)}</strong> (${esc(c.idade)} anos) · ${esc(c.email)} ${c.telefone ? "· " + esc(c.telefone) : ""}
+              ${c.mensagem ? `<p class="text-xs text-slate-500 mt-1">${esc(c.mensagem)}</p>` : ""}
+            </div>
+            <button onclick="apagarItem('candidatura', ${c.id})" class="text-xs text-red-600 hover:underline">Apagar</button>
+          </div>`).join("")
+        : `<p class="py-2 text-slate-400">Sem candidaturas ainda.</p>`;
+    }
+
+    document.getElementById("btn-entrar")!.addEventListener("click", carregar);
+
+    document.getElementById("form-noticia")!.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const fd = new FormData(form);
+      const file = fd.get("foto") as File;
+      let imagem_url = normalizarImagem(String(fd.get("imagem_url") || ""));
+      if (file && file.size > 0) imagem_url = await uploadCloudinary(file);
+      await fetch("/api/admin?tipo=noticia", {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ titulo: fd.get("titulo"), seccao: fd.get("seccao"), conteudo: fd.get("conteudo"), imagem_url }),
+      });
+      form.reset();
+      carregar();
+    });
+
+    document.getElementById("form-atividade")!.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      await fetch("/api/admin?tipo=atividade", {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify(Object.fromEntries(new FormData(form))),
+      });
+      form.reset();
+      carregar();
+    });
+
+    document.getElementById("form-galeria")!.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const form = e.target as HTMLFormElement;
+      const fd = new FormData(form);
+      const file = fd.get("foto") as File;
+      let imagem_url = normalizarImagem(String(fd.get("imagem_url") || ""));
+      if (file && file.size > 0) imagem_url = await uploadCloudinary(file);
+      if (!imagem_url) return alert("Coloca o link de uma imagem ou escolhe um ficheiro.");
+      await fetch("/api/admin?tipo=galeria", {
+        method: "POST",
+        headers: headers(),
+        body: JSON.stringify({ titulo: fd.get("titulo"), imagem_url }),
+      });
+      form.reset();
+      carregar();
+    });
+
+    if (passInput.value) carregar();
+  </script>
+</Layout>
